@@ -1,0 +1,171 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Indexeur Web</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#EDF1F5; --surface:#FFFFFF; --field:#F5F8FB; --ink:#10202F; --muted:#546677; --line:#D2DCE6;
+  --accent:#0E6F7A; --accent-ink:#FFFFFF; --good:#1E8449; --warn:#A8610A; --bad:#C0392B;
+  --good-bg:rgba(30,132,73,.11); --warn-bg:rgba(168,97,10,.12); --bad-bg:rgba(192,57,43,.11);
+  --display:"Archivo","Arial Narrow",system-ui,sans-serif; --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B141D; --surface:#121F2B; --field:#0E1923; --ink:#E6EEF5; --muted:#8EA2B4; --line:#243746;
+  --accent:#3FB7C4; --accent-ink:#05222A; --good:#4CC184; --warn:#E7A04A; --bad:#F0786B;
+  --good-bg:rgba(76,193,132,.14); --warn-bg:rgba(231,160,74,.14); --bad-bg:rgba(240,120,107,.14); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B141D; --surface:#121F2B; --field:#0E1923; --ink:#E6EEF5; --muted:#8EA2B4; --line:#243746;
+  --accent:#3FB7C4; --accent-ink:#05222A; --good:#4CC184; --warn:#E7A04A; --bad:#F0786B;
+  --good-bg:rgba(76,193,132,.14); --warn-bg:rgba(231,160,74,.14); --bad-bg:rgba(240,120,107,.14); color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--body);margin:0;padding-block:22px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+h1,h2,p,ul,ol{margin:0}ul,ol{padding:0;list-style:none}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.app{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.brand{display:flex;align-items:center;gap:12px}.brand b{font:800 26px/1 var(--display)}
+.lede{font-size:18px;color:var(--muted);max-width:64ch}
+h2{font:700 21px/1.15 var(--display)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.honest{background:var(--warn-bg);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:16px}
+.tabs{display:inline-flex;gap:4px;background:var(--field);border:1px solid var(--line);border-radius:999px;padding:4px;align-self:flex-start;max-width:100%;overflow-x:auto}
+.tab{border:0;background:none;cursor:pointer;padding:8px 16px;border-radius:999px;font:600 15px var(--body);color:var(--muted);white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font:600 12.5px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.field input,.field textarea{border:1px solid var(--line);background:var(--field);border-radius:10px;padding:11px 13px;width:100%;min-width:0}
+.field textarea{min-height:130px;font:400 13px/1.45 var(--mono);resize:vertical}
+.field input.mono{font:400 14px var(--mono)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:0;cursor:pointer;background:var(--accent);color:var(--accent-ink);font:600 16px var(--body);padding:11px 20px;border-radius:10px}
+.btn.alt{background:var(--field);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.55;cursor:default}
+.note{font-size:15px;color:var(--muted)}
+.err{color:var(--bad);font-weight:600}.ok{color:var(--good);font-weight:600}
+.files{display:flex;flex-direction:column;gap:14px}
+.file{border:1px solid var(--line);border-radius:10px;background:var(--field);padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.file .h{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.file .h b{font:600 14px var(--mono);overflow-wrap:anywhere}
+.file pre{margin:0;font:400 12.5px/1.45 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto}
+.btn.sm{padding:6px 12px;font-size:14px}
+.steps{display:flex;flex-direction:column;gap:8px;counter-reset:s}
+.steps li{counter-increment:s;padding-left:34px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 13px/24px var(--display);text-align:center}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:8px 10px;border-top:1px solid var(--line)}
+th{font:600 12.5px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-top:0}
+.tablewrap{overflow-x:auto}
+.tag{font:600 12px var(--display);letter-spacing:.1em;text-transform:uppercase;border-radius:4px;padding:2px 8px;border:1px solid currentColor}
+.tag.y{color:var(--good)}.tag.n{color:var(--bad)}
+@media (max-width:560px){.panel{padding:16px}}
+</style>
+
+<div class="app">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="15" cy="15" r="10" fill="none" stroke="currentColor" stroke-width="3"/><path d="M22.5 22.5L31 31" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/><path d="M15 10v10M10 15h10" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <b>Indexeur Web</b>
+    </div>
+    <p class="lede">Prévenez les moteurs de recherche que votre site existe ou vient de changer, sans Google Search Console.</p>
+  </header>
+
+  <div class="honest"><strong>À savoir avant de commencer.</strong> Cet outil utilise IndexNow, le protocole de Bing, Yandex, Naver, Seznam et Yep. <strong>Google ne le prend pas en charge</strong>, et aucun outil ne peut forcer Google à indexer un site. Être indexé ne garantit pas non plus d'être bien classé.</div>
+
+  <section class="panel" aria-label="Outil">
+    <div class="tabs" role="tablist" aria-label="Étapes">
+      <button class="tab" role="tab" id="t1" aria-selected="true" type="button">1. Préparer les fichiers</button>
+      <button class="tab" role="tab" id="t2" aria-selected="false" type="button">2. Envoyer</button>
+      <button class="tab" role="tab" id="t3" aria-selected="false" type="button">Moteurs</button>
+    </div>
+
+    <div id="p1">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="field"><label for="site">Adresse du site</label><input id="site" type="url" inputmode="url" placeholder="https://www.monsite.fr" autocomplete="off"></div>
+        <div class="field"><label for="pages">Pages à indexer (une par ligne, adresse complète ou chemin comme /contact)</label><textarea id="pages" spellcheck="false" placeholder="/&#10;/contact&#10;/destinations/paris-reunion"></textarea></div>
+        <div class="field"><label for="key">Clé IndexNow</label>
+          <div class="row"><input id="key" class="mono" style="flex:1 1 260px" autocomplete="off" spellcheck="false"><button class="btn alt" id="newkey" type="button">Nouvelle clé</button></div></div>
+        <div class="row"><button class="btn" id="gen" type="button">Générer les fichiers</button></div>
+        <p class="err" id="e1" role="alert" hidden></p>
+      </div>
+      <div id="files" class="files" style="margin-top:16px" hidden></div>
+    </div>
+
+    <div id="p2" hidden>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <ol class="steps"><li>Mettez les fichiers de l'onglet 1 à la racine de votre site et publiez.</li><li>Ouvrez l'adresse du fichier de clé dans le navigateur : elle doit afficher votre clé.</li><li>Cliquez sur Envoyer.</li></ol>
+        <p class="note" id="nofn" hidden>L'envoi demande l'hébergement avec la petite fonction fournie (dossier Netlify). Dans cette page de démonstration, il n'est pas disponible : utilisez les onglets 1 et Moteurs.</p>
+        <div class="row"><button class="btn" id="send" type="button">Envoyer à IndexNow</button><span class="note" id="cnt"></span></div>
+        <p id="res" role="status"></p>
+      </div>
+    </div>
+
+    <div id="p3" hidden>
+      <div class="tablewrap"><table><thead><tr><th>Moteur</th><th>IndexNow</th><th>Comment le prévenir</th></tr></thead><tbody>
+        <tr><td>Bing (et DuckDuckGo, Ecosia)</td><td><span class="tag y">Oui</span></td><td>Onglet 2, ou Bing Webmaster Tools (gratuit)</td></tr>
+        <tr><td>Yandex</td><td><span class="tag y">Oui</span></td><td>Onglet 2</td></tr>
+        <tr><td>Naver, Seznam, Yep</td><td><span class="tag y">Oui</span></td><td>Onglet 2</td></tr>
+        <tr><td>Google</td><td><span class="tag n">Non</span></td><td>Sitemap déclaré dans robots.txt, liens depuis d'autres sites, attente de la découverte. Search Console reste le seul moyen de le demander directement.</td></tr>
+      </tbody></table></div>
+      <p class="note">Pour aider Google sans Search Console : déclarez le sitemap dans robots.txt (fait automatiquement ici), obtenez quelques liens depuis des sites déjà connus (réseaux sociaux, annuaires, partenaires) et gardez un site rapide et sans erreur.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var gen={urls:[],key:""};
+function newKey(){var a=new Uint8Array(16);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(b){return ("0"+b.toString(16)).slice(-2)}).join("")}
+function tab(n){["1","2","3"].forEach(function(k){$("t"+k).setAttribute("aria-selected",k===n);$("p"+k).hidden=k!==n})}
+["1","2","3"].forEach(function(k){$("t"+k).addEventListener("click",function(){tab(k)})});
+$("key").value=newKey();
+$("newkey").addEventListener("click",function(){$("key").value=newKey()});
+var xmlEsc=function(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;")};
+function build(){
+  var e=$("e1");e.hidden=true;
+  var site=$("site").value.trim(),key=$("key").value.trim(),u;
+  try{u=new URL(site);if(!/^https?:$/.test(u.protocol))throw 0}catch(x){e.textContent="Saisissez l'adresse complète du site, par exemple https://www.monsite.fr.";e.hidden=false;return null}
+  if(!/^[A-Za-z0-9-]{8,128}$/.test(key)){e.textContent="La clé doit faire 8 à 128 caractères (lettres, chiffres, tirets). Cliquez sur « Nouvelle clé ».";e.hidden=false;return null}
+  var lines=$("pages").value.split(/\r?\n/).map(function(s){return s.trim()}).filter(Boolean);if(!lines.length)lines=["/"];
+  var urls=[],seen={};
+  for(var i=0;i<lines.length;i++){var p;try{p=new URL(lines[i],u.origin)}catch(x){e.textContent="Adresse invalide : "+lines[i];e.hidden=false;return null}
+    if(p.host!==u.host){e.textContent="Cette adresse n'est pas sur "+u.host+" : "+lines[i];e.hidden=false;return null}
+    p.hash="";if(!seen[p.href]){seen[p.href]=1;urls.push(p.href)}}
+  if(urls.length>100){e.textContent="100 pages au maximum à la fois.";e.hidden=false;return null}
+  return {origin:u.origin,urls:urls,key:key};
+}
+function show(g){
+  var today=new Date().toISOString().slice(0,10);
+  var sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+g.urls.map(function(x){return "  <url><loc>"+xmlEsc(x)+"</loc><lastmod>"+today+"</lastmod></url>"}).join("\n")+"\n</urlset>\n";
+  var rb="User-agent: *\nAllow: /\n\nSitemap: "+g.origin+"/sitemap.xml\n";
+  var F=[{n:g.key+".txt",c:g.key,d:"Fichier de clé, à la racine : "+g.origin+"/"+g.key+".txt"},{n:"sitemap.xml",c:sm,d:"Plan du site, à la racine."},{n:"robots.txt",c:rb,d:"Si vous avez déjà un robots.txt, ajoutez seulement la ligne Sitemap."}];
+  $("files").innerHTML=F.map(function(f,i){return '<div class="file"><div class="h"><b>'+xmlEsc(f.n)+'</b><button class="btn alt sm" type="button" data-i="'+i+'">Copier</button></div><div class="note">'+xmlEsc(f.d)+'</div><pre>'+xmlEsc(f.c)+'</pre></div>'}).join("");
+  $("files").hidden=false;$("files")._f=F;
+  $("cnt").textContent=g.urls.length+" adresse"+(g.urls.length>1?"s":"")+" prête"+(g.urls.length>1?"s":"");
+}
+$("gen").addEventListener("click",function(){var g=build();if(!g)return;gen=g;show(g)});
+$("files").addEventListener("click",function(ev){
+  var b=ev.target.closest("button[data-i]");if(!b)return;var t=$("files")._f[+b.dataset.i].c;
+  var fb=function(){var ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");b.textContent="Copié"}catch(x){b.textContent="Sélectionnez le texte"}ta.remove()};
+  try{navigator.clipboard.writeText(t).then(function(){b.textContent="Copié"},fb)}catch(x){fb()}
+});
+var apiOK=false;
+$("send").addEventListener("click",function(){
+  var r=$("res");r.className="";r.textContent="";
+  var g=build();if(!g){r.className="err";r.textContent="Complétez d'abord l'onglet 1 (adresse du site et clé).";return}
+  gen=g;if(!apiOK){r.className="err";r.textContent="L'envoi n'est pas disponible dans cette page de démonstration.";return}
+  var b=$("send");b.disabled=true;b.textContent="Envoi…";
+  fetch("/api/indexnow",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:g.key,urls:g.urls,keyLocation:g.origin+"/"+g.key+".txt"})})
+   .then(function(x){return x.json().catch(function(){return null})}).then(function(j){
+     if(!j)throw new Error("Le service ne répond pas.");if(j.error)throw new Error(j.error);
+     r.className=j.ok?"ok":"err";r.textContent=j.message+(j.ok?" ("+j.count+" adresse"+(j.count>1?"s":"")+" pour "+j.host+")":"");
+   }).catch(function(e){r.className="err";r.textContent=e.message||"Envoi impossible."}).then(function(){b.disabled=false;b.textContent="Envoyer à IndexNow"});
+});
+fetch("/api/indexnow",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(function(x){return x.json()}).then(function(j){if(j&&j.error)apiOK=true;else $("nofn").hidden=false}).catch(function(){$("nofn").hidden=false});
+})();
+</script>
+
+</body></html>
